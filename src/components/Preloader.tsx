@@ -17,6 +17,18 @@ export function Preloader() {
   const launchVideoRef = useRef<HTMLVideoElement>(null);
   const postLaunchVideoRef = useRef<HTMLVideoElement>(null);
 
+  const TARGET_REDIRECT_URL = "https://connectclub-vce.vercel.app/";
+  const hasRedirectedRef = useRef(false);
+
+  const handleRedirect = useCallback(() => {
+    if (hasRedirectedRef.current) return;
+    hasRedirectedRef.current = true;
+    if (launchVideoRef.current) launchVideoRef.current.pause();
+    if (postLaunchVideoRef.current) postLaunchVideoRef.current.pause();
+    sessionStorage.setItem("hasVisitedConnectClub", "true");
+    window.location.href = TARGET_REDIRECT_URL;
+  }, []);
+
   const handleDismiss = useCallback(() => {
     if (launchVideoRef.current) launchVideoRef.current.pause();
     if (postLaunchVideoRef.current) postLaunchVideoRef.current.pause();
@@ -103,7 +115,7 @@ export function Preloader() {
   };
 
   const handlePostLaunchEnded = () => {
-    handleDismiss();
+    handleRedirect();
   };
 
   // User clicks the Launch button
@@ -221,6 +233,7 @@ export function Preloader() {
               muted={isMuted}
               onTimeUpdate={handlePostLaunchTimeUpdate}
               onEnded={handlePostLaunchEnded}
+              onError={handleRedirect}
               style={{ imageRendering: "auto" }}
               className={`absolute inset-0 w-full h-full object-cover contrast-[1.03] transition-opacity duration-300 ${
                 phase === "post-launching" ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -410,7 +423,7 @@ export function Preloader() {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              onClick={handleDismiss}
+              onClick={handleRedirect}
               className="pointer-events-auto flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/15 text-white/90 hover:text-white text-xs font-mono uppercase tracking-wider transition-all cursor-pointer shadow-lg group active:scale-95"
               title="Skip into website directly"
             >
